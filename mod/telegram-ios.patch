@@ -20009,7 +20009,7 @@ index b8743ba4d..165e55bce 100644
                                  return true
                              case .limited:
                                  if case let .generic(gift) = $0 {
-@@ -278,6 +285,37 @@ final class GiftOptionsScreenComponent: Component {
+@@ -278,6 +285,34 @@ final class GiftOptionsScreenComponent: Component {
          private var isUpdating: Bool = false
          
          private var starsStateDisposable: Disposable?
@@ -20570,7 +20570,7 @@ index e1624f68a..badd2d022 100644
              let source: BotPaymentInvoiceSource
              switch component.subject {
              case let .premium(product):
-@@ -539,36 +657,97 @@ private final class GiftSetupScreenComponent: Component {
+@@ -539,36 +657,99 @@ private final class GiftSetupScreenComponent: Component {
                  }
                  perUserLimit = starGift.perUserLimit?.total
                  giftFile = starGift.file
@@ -20722,7 +20722,7 @@ index e1624f68a..badd2d022 100644
                              
                              if case let .starGift(starGift, _) = component.subject, let perUserLimit = starGift.perUserLimit {
                                  Queue.mainQueue().after(0.5) {
-@@ -700,7 +898,68 @@ private final class GiftSetupScreenComponent: Component {
+@@ -700,7 +900,50 @@ private final class GiftSetupScreenComponent: Component {
                  })
              }
              
