@@ -16371,7 +16371,7 @@ index 0f51a77b..16ec85f8 100644
      visibility = [
          "//visibility:public",
 diff --git a/submodules/AccountContext/Sources/AccountContext.swift b/submodules/AccountContext/Sources/AccountContext.swift
-index 79198e7e..f6c66b1e 100644
+index 79198e7e..ec7ba901 100644
 --- a/submodules/AccountContext/Sources/AccountContext.swift
 +++ b/submodules/AccountContext/Sources/AccountContext.swift
 @@ -5,6 +5,7 @@ import TelegramCore
@@ -16390,15 +16390,17 @@ index 79198e7e..f6c66b1e 100644
  
      public init(
          navigationController: NavigationController,
-@@ -697,6 +699,7 @@ public final class NavigateToChatControllerParams {
+@@ -696,7 +698,8 @@ public final class NavigateToChatControllerParams {
+         customChatNavigationStack: [EnginePeer.Id]? = nil,
          skipAgeVerification: Bool = false,
          showsUnreadChatsBackBadge: Bool = true,
-         feedRecommendationVisit: EngineFeedRecommendationVisit? = nil
+-        feedRecommendationVisit: EngineFeedRecommendationVisit? = nil
++        feedRecommendationVisit: EngineFeedRecommendationVisit? = nil,
 +        pampGramSkipChatLock: Bool = false
      ) {
          self.navigationController = navigationController
          self.chatController = chatController
-@@ -733,8 +736,48 @@ public final class NavigateToChatControllerParams {
+@@ -733,8 +736,50 @@ public final class NavigateToChatControllerParams {
          self.skipAgeVerification = skipAgeVerification
          self.showsUnreadChatsBackBadge = showsUnreadChatsBackBadge
          self.feedRecommendationVisit = feedRecommendationVisit
@@ -16441,6 +16443,8 @@ index 79198e7e..f6c66b1e 100644
 +            forceOpenChat: self.forceOpenChat,
 +            customChatNavigationStack: self.customChatNavigationStack,
 +            skipAgeVerification: self.skipAgeVerification,
++            showsUnreadChatsBackBadge: self.showsUnreadChatsBackBadge,
++            feedRecommendationVisit: self.feedRecommendationVisit,
 +            pampGramSkipChatLock: pampGramSkipChatLock
 +        )
 +    }
@@ -16448,15 +16452,17 @@ index 79198e7e..f6c66b1e 100644
      public func withSkipAgeVerification(_ skipAgeVerification: Bool) -> NavigateToChatControllerParams {
          return NavigateToChatControllerParams(
              navigationController: self.navigationController,
-@@ -772,6 +815,7 @@ public final class NavigateToChatControllerParams {
+@@ -771,7 +816,8 @@ public final class NavigateToChatControllerParams {
+             customChatNavigationStack: self.customChatNavigationStack,
              skipAgeVerification: skipAgeVerification,
              showsUnreadChatsBackBadge: self.showsUnreadChatsBackBadge,
-             feedRecommendationVisit: self.feedRecommendationVisit
+-            feedRecommendationVisit: self.feedRecommendationVisit
++            feedRecommendationVisit: self.feedRecommendationVisit,
 +            pampGramSkipChatLock: self.pampGramSkipChatLock
          )
      }
  }
-@@ -1743,7 +1787,7 @@ public protocol SharedAccountContext: AnyObject {
+@@ -1743,7 +1789,7 @@ public protocol SharedAccountContext: AnyObject {
      func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferStarGiftError>)?, withdraw: ((StarGiftReference, Bool, String?) -> Signal<Never, WithdrawStarGiftError>)?) -> ViewController
      func makeGiftOptionsController(context: AccountContext, peerId: EnginePeer.Id, premiumOptions: [CachedPremiumGiftOption], hasBirthday: Bool, completion: (() -> Void)?) -> ViewController
      func makeGiftCollectiblesController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController
@@ -28909,7 +28915,7 @@ index f49ffff4..c6434642 100644
  
  @property (nonatomic, readonly) uint8_t reflectorId;
 diff --git a/submodules/TgVoipWebrtc/Sources/OngoingCallThreadLocalContext.mm b/submodules/TgVoipWebrtc/Sources/OngoingCallThreadLocalContext.mm
-index 107af841..1b8bc86a 100644
+index 107af841..2a1cd2b9 100644
 --- a/submodules/TgVoipWebrtc/Sources/OngoingCallThreadLocalContext.mm
 +++ b/submodules/TgVoipWebrtc/Sources/OngoingCallThreadLocalContext.mm
 @@ -2,6 +2,7 @@
@@ -28920,10 +28926,11 @@ index 107af841..1b8bc86a 100644
  
  #import "Instance.h"
  #import "v2/InstanceV2Impl.h"
-@@ -148,6 +149,21 @@ public:
+@@ -148,6 +149,22 @@ public:
  
  }
  
++
 +// PampGram call recording taps. Both only read the buffers and bail out immediately unless a recording is running.
 +static inline void PampGramFeedMicrophone(const void *audioSamples, size_t nSamples, size_t nBytesPerSample, size_t nChannels, uint32_t samplesPerSec) {
 +    if (!PampGramCallRecorderIsRecording() || nChannels == 0 || nBytesPerSample != nChannels * sizeof(int16_t)) {
@@ -28942,93 +28949,31 @@ index 107af841..1b8bc86a 100644
  class WrappedAudioDeviceModuleIOS : public tgcalls::DefaultWrappedAudioDeviceModule, public webrtc::AudioTransport {
  public:
      WrappedAudioDeviceModuleIOS(webrtc::scoped_refptr<webrtc::AudioDeviceModule> impl) :
-@@ -491,6 +507,13 @@ public:
+@@ -491,6 +508,7 @@ public:
                  newMicLevel
              );
          });
-+        _mutex.Lock();
-+        if (!_audioTransports.empty()) {
-+            for (size_t i = 0; i < _audioTransports.size(); i++) {
-+                _audioTransports[i].first->RecordedDataIsAvailable(
-+            }
-+        _mutex.Unlock();
 +        PampGramFeedMicrophone(audioSamples, nSamples, nBytesPerSample, nChannels, samplesPerSec);
          return 0;
      }
      
-@@ -522,6 +545,13 @@ public:
+@@ -522,6 +540,7 @@ public:
                  estimatedCaptureTimeNS
              );
          });
-+        _mutex.Lock();
-+        if (!_audioTransports.empty()) {
-+            for (size_t i = 0; i < _audioTransports.size(); i++) {
-+                _audioTransports[i].first->RecordedDataIsAvailable(
-+            }
-+        _mutex.Unlock();
 +        PampGramFeedMicrophone(audioSamples, nSamples, nBytesPerSample, nChannels, samplesPerSec);
          return 0;
      }
  
-@@ -537,6 +567,62 @@ public:
+@@ -536,7 +555,11 @@ public:
+         int64_t* elapsed_time_ms,
          int64_t* ntp_time_ms
      ) override {
-         return _mixer.needMorePlayData(nSamples, nBytesPerSample, nChannels, samplesPerSec, audioSamples, nSamplesOut, elapsed_time_ms, ntp_time_ms);
-+        _mutex.Lock();
-+        
-+        int32_t result = 0;
-+        if (!_audioTransports.empty()) {
-+            if (_audioTransports.size() > 1) {
-+                size_t totalNumSamples = nSamples * nBytesPerSample * nChannels;
-+                if (_mixAudioSamples.size() < totalNumSamples) {
-+                    _mixAudioSamples.resize(totalNumSamples);
-+                }
-+                memset(audioSamples, 0, totalNumSamples);
-+
-+                int16_t *resultAudioSamples = (int16_t *)audioSamples;
-+
-+                for (size_t i = 0; i < _audioTransports.size(); i++) {
-+                    if (!_audioTransports[i].second) {
-+                        continue;
-+                    int64_t localElapsedTimeMs = 0;
-+                    int64_t localNtpTimeMs = 0;
-+                    size_t localNSamplesOut = 0;
-+                    
-+                    _audioTransports[i].first->NeedMorePlayData(
-+                        nSamples,
-+                        nBytesPerSample,
-+                        nChannels,
-+                        samplesPerSec,
-+                        _mixAudioSamples.data(),
-+                        localNSamplesOut,
-+                        &localElapsedTimeMs,
-+                        &localNtpTimeMs
-+                    );
-+
-+                    for (size_t j = 0; j < localNSamplesOut; j++) {
-+                        int32_t mixedSample = (int32_t)resultAudioSamples[j] + (int32_t)_mixAudioSamples[j];
-+                        resultAudioSamples[j] = (int16_t)std::clamp(mixedSample, INT16_MIN, INT16_MAX);
-+                    
-+                    if (i == _audioTransports.size() - 1) {
-+                        nSamplesOut = localNSamplesOut;
-+                        if (elapsed_time_ms) {
-+                            *elapsed_time_ms = localElapsedTimeMs;
-+                        if (ntp_time_ms) {
-+                            *ntp_time_ms = localNtpTimeMs;
-+                nSamplesOut = nSamples;
-+            } else {
-+                result = _audioTransports[_audioTransports.size() - 1].first->NeedMorePlayData(
-+                    audioSamples,
-+                    nSamplesOut,
-+                    elapsed_time_ms,
-+                    ntp_time_ms
-+            nSamplesOut = 0;
-+        
-+        _mutex.Unlock();
-+        
+-        return _mixer.needMorePlayData(nSamples, nBytesPerSample, nChannels, samplesPerSec, audioSamples, nSamplesOut, elapsed_time_ms, ntp_time_ms);
++        int32_t result = _mixer.needMorePlayData(nSamples, nBytesPerSample, nChannels, samplesPerSec, audioSamples, nSamplesOut, elapsed_time_ms, ntp_time_ms);
 +        if (result == 0 && nSamplesOut != 0) {
 +            PampGramFeedPlayout(audioSamples, nSamplesOut, nBytesPerSample, nChannels, samplesPerSec);
-+        
++        }
 +        return result;
      }
  
