@@ -279,9 +279,14 @@ public func pampGramUsersListController(context: AccountContext) -> ViewControll
         guard let navigationController = context.sharedContext.mainWindow?.viewController as? NavigationController else {
             return
         }
-        if let controller = context.sharedContext.makePeerInfoController(context: context, updatedPresentationData: nil, peer: peer, mode: .generic, avatarInitiallyExpanded: false, fromChat: false, requestsContext: nil) {
-            navigationController.pushViewController(controller)
-        }
+        // Telegram-iOS 13.5: makePeerInfoController is async; use the sync push helper.
+        context.sharedContext.pushPeerInfoController(
+            context: context,
+            peer: peer,
+            push: { controller in
+                navigationController.pushViewController(controller)
+            }
+        )
     }
 
     let showBanDetail: (PampGramUserSummary) -> Void = { user in
