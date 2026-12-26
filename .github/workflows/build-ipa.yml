@@ -38,7 +38,10 @@ jobs:
 
       - name: Check out Telegram-iOS
         run: |
-          git clone --recursive --shallow-submodules --depth 1 -j8 \
+          # Telegram-iOS is a large repository. A blobless partial clone avoids the
+          # Actions curl timeout while preserving the full working tree on checkout.
+          git -c http.version=HTTP/1.1 clone --filter=blob:none --also-filter-submodules \
+            --recursive --shallow-submodules --depth 1 -j8 \
             --branch release-13.5 \
             https://github.com/TelegramMessenger/Telegram-iOS.git telegram-ios
 
