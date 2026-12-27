@@ -563,19 +563,6 @@ private func pampGramAdditionalEntries(settings: PampGramSettings) -> [PampGramA
     entries.append(.downloadSpeedRow("Ускорение скачивания", settings.downloadSpeedMode.displayName))
     entries.append(.speedFooter("«Турбо» — максимум, который поддерживает сеть Telegram. Реальная скорость всё равно зависит от вашего интернета и сервера."))
 
-    // ── МЕДИА И ЗАЩИТА ──
-    entries.append(.mediaHeader("МЕДИА И ЗАЩИТА"))
-    entries.append(.viewOnceToggle("Обход одноразовых", settings.bypassViewOnceMediaEnabled))
-    entries.append(.timedToggle("Обход с таймером", settings.bypassTimedMediaEnabled))
-    entries.append(.markViewedToggle("Отмечать просмотренным", settings.bypassMarkViewedEnabled))
-    entries.append(.screenshotsToggle("Сохранение историй", settings.storySavingEnabled))
-    entries.append(.chatScreenshotsToggle("Обход скриншотов", settings.bypassScreenshotProtectionEnabled))
-    entries.append(.forwardProtectedToSavedToggle("Пересылка в Избранное", settings.forwardProtectedToSavedEnabled))
-    entries.append(.autoSaveVideoMessagesToggle("Сохранять кружки", settings.autoSaveVideoMessagesEnabled))
-    entries.append(.saveOnceMediaToggle("Одноразовые → в Фотоплёнку", settings.saveOnceMediaEnabled))
-    entries.append(.forwardOnceVoiceToggle("Одноразовые ГС → в Избранное", settings.forwardOnceVoiceEnabled))
-    entries.append(.mediaFooter("• Обход одноразовых — фото/видео «один раз» становится обычным. Открывается в галерее, без размытия, без таймера.\n• Обход с таймером — медиа с таймером (до 60 сек) остаётся в чате навсегда. Работает аналогично.\n• Отмечать просмотренным — при открытии обойдённого фото у отправителя оно «сгорает» как обычно, а у вас остаётся. Выключите, чтобы отправитель НЕ видел, что вы открывали.\n• Сохранение историй — «Сохранить» для защищённых историй, скриншот/запись экрана работает.\n• Обход скриншотов — скриншот и запись экрана в защищённых чатах и каналах. Секретные чаты не затрагиваются.\n• Пересылка в Избранное — в меню PampGram появляется «В Избранное» для отправки копии медиа в Saved Messages.\n• Сохранять кружки — любой видеокружок сохраняется в Фотоплёнку, когда вы его смотрите.\n• Одноразовые → в Фотоплёнку — когда вам присылают одноразовое или с таймером (до 60 сек) фото, видео или кружок, оно само сохраняется в Фотоплёнку в момент получения, до открытия.\n• Одноразовые ГС → в Избранное — такое голосовое само копируется в Избранное.\nРаботает для сообщений, пришедших после включения. Секретные чаты не затрагиваются."))
-
     // ── ПРОФИЛЬ ──
     entries.append(.profileHeader("ПРОФИЛЬ"))
     entries.append(.hideOwnPhoneToggle("Скрыть номер телефона", settings.hideOwnPhoneNumber))

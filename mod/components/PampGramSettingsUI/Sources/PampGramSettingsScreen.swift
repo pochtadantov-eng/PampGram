@@ -554,7 +554,6 @@ private func pampGramSettingsEntries(settings: PampGramSettings, profileVisuals:
     entries.append(.visualRating("Визуальный рейтинг", visualRatingLabel))
     let visualExtras = profileVisuals.visualExtras
     entries.append(.visualExtra(0, "Галочки", visualExtras.badgeFileId != 0 ? (visualExtras.badgeSource.isEmpty ? "Включена" : visualExtras.badgeSource) : "Нет"))
-    entries.append(.visualExtra(1, "Карточка GRAM", visualExtras.cardEnabled ? "Включена" : "Настроить"))
     entries.append(.visualExtra(2, "Юзернеймы", "\(visualExtras.usernames.count)"))
     if settings.masterEnabled {
         entries.append(.visualExtra(3, "Крафт подарков", "Открыть"))

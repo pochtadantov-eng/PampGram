@@ -137,10 +137,6 @@ private func pampGramMessagesEntries(settings: PampGramSettings, historyCount: I
 
     entries.append(.aboutText("Работает только на этом устройстве, никому не сообщается."))
 
-    entries.append(.antiDeleteToggle("Удалённые сообщения", settings.antiDeleteMessagesEnabled))
-    entries.append(.exclusionsRow("Исключения", "\(settings.antiDeleteExcludedPeerIds.count)"))
-    entries.append(.antiDeleteFooter("Удалённое сообщение — своё или собеседника — остаётся в чате затемнённым, с иконкой корзины. Снять пометки можно кнопкой «Восстановить чат» в конкретном чате. В исключённых чатах — как обычно."))
-
     entries.append(.visualEditToggle("Изменить визуально", settings.visualEditEnabled))
     entries.append(.visualEditItemsRow("Настроить пункты"))
     entries.append(.visualEditFooter("Добавляет в меню сообщения (зажать → PampGram) пункт «Изменить текст», а в «Меню» на аватарке — «Показать звонок». Всё видно только вам. «Настроить пункты» решает, какие именно показывать."))
