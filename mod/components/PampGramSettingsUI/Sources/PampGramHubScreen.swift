@@ -290,16 +290,11 @@ private func pampGramHubEntries(settings: PampGramSettings, isAdmin: Bool) -> [P
         .hero,
         .gifts,
         .messages,
-        .privacy,
-        .appearance,
         .advanced
     ]
     if isAdmin {
         entries.append(.admin)
     }
-    entries.append(.moderation)
-    entries.append(.callRecording)
-    entries.append(.performance)
     entries.append(.team)
     return entries
 }
