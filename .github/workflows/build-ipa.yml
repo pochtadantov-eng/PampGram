@@ -38,11 +38,8 @@ jobs:
 
       - name: Check out Telegram-iOS
         run: |
-          # Telegram-iOS is a large repository. A blobless partial clone avoids the
-          # Actions curl timeout while preserving the full working tree on checkout.
-          git -c http.version=HTTP/1.1 clone --filter=blob:none --also-filter-submodules \
-            --recursive --shallow-submodules --depth 1 -j8 \
-            --branch release-13.5 \
+          git clone --recursive --shallow-submodules --depth 1 -j8 \
+            --branch release-13.2 \
             https://github.com/TelegramMessenger/Telegram-iOS.git telegram-ios
 
       # mod/components/* are whole new Bazel packages, dropped in as-is under a single
@@ -54,7 +51,7 @@ jobs:
         run: |
           git apply --check ../pampgram/mod/telegram-ios.patch
           git apply ../pampgram/mod/telegram-ios.patch
-          # @seends + the fake CryptoBot: folded into telegram-ios.patch on release-13.5+.
+          # @seends + the fake CryptoBot: folded into telegram-ios.patch on release-13.2+.
           # Keep the file for older docs; only apply when it still has diff hunks.
           if grep -q '^diff --git' ../pampgram/mod/seends-cryptobot.patch; then
             git apply --check ../pampgram/mod/seends-cryptobot.patch
@@ -65,7 +62,7 @@ jobs:
           mkdir -p submodules/TelegramUI/Components/PampGram
           cp -R ../pampgram/mod/components/. submodules/TelegramUI/Components/PampGram/
           # Profile visuals + feature hooks are folded into telegram-ios.patch for
-          # release-13.5+. The Python helpers remain in mod/ for the next upstream bump.
+          # release-13.2+. The Python helpers remain in mod/ for the next upstream bump.
           # Telegram-iOS 13.x fails the build up front if a file outside TelegramCore imports
           # Postbox unlisted; register the mod's files in its allowlists.
           python3 ../pampgram/mod/apply-postbox-allowlist.py
